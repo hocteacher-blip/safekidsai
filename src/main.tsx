@@ -1,4 +1,4 @@
-import { VisitorCounter } from "./VisitorCounter";
+import {ShareQR} from "./ShareQR";import { VisitorCounter } from "./VisitorCounter";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -47,7 +47,6 @@ import { Play } from "./Play";
 import { read, save, score } from "./engines/privacy";
 import "./style.css";
 import "./phase05.css";
-const hosted = import.meta.env.MODE === "private-preview";
 const labels = [
   "Trang chủ",
   "Trợ lý AI",
@@ -233,7 +232,7 @@ function App() {
     const change = () => net(navigator.onLine);
     window.addEventListener("online", change);
     window.addEventListener("offline", change);
-    if (!hosted && import.meta.env.PROD && "serviceWorker" in navigator)
+    if (import.meta.env.PROD && "serviceWorker" in navigator)
       navigator.serviceWorker
         .register("/sw.js")
         .then(() => navigator.serviceWorker.ready)
@@ -258,9 +257,9 @@ function App() {
             if (!(await c.match(path))) await c.add(path);
           }),
         );
-        if (live) prepare("Đã lưu hai tệp mô hình nghiên cứu.");
+        if (live) prepare("Đã lưu hai tệp mô hình AI.");
       } catch {
-        if (live) prepare("Chưa tải đủ mô hình nghiên cứu.");
+        if (live) prepare("Chưa tải đủ mô hình AI.");
       }
     }
     load();
@@ -349,7 +348,7 @@ function App() {
             <Icon />
             {labels[n]}
           </b>
-          <div className="spacer" />
+          <div className="spacer" /><ShareQR paths={urls}/>
           <Link
             to="/offline"
             className="network"
@@ -470,12 +469,7 @@ function App() {
             {n === 12 && (
               <section>
                 <h2>{online ? "Đang có kết nối" : "Đang ngoại tuyến"}</h2>
-                {hosted ? (
-                  <p>
-                    Bản xem thử có giới hạn truy cập chỉ dùng khi có mạng. Để
-                    học ngoại tuyến, dùng bản cài nội bộ trên máy của trường.
-                  </p>
-                ) : (
+                {(
                   <>
                     {ready && prepared
                       ? "Đã cài bộ nhớ ngoại tuyến. " + prepared
@@ -533,7 +527,7 @@ function App() {
             SAFE KIDS AI V3 · Trường Tiểu học Quang Trung · Cô giáo Trần Thị
             Nhung
             <br />
-            Bản thử nghiệm chờ duyệt. Không thay thế người lớn, giáo viên, bác
+            Bảo không thay thế người lớn, giáo viên, bác
             sĩ hoặc chuyên gia bảo vệ trẻ em.{" "}
             <Link to="/sos">Cần giúp đỡ?</Link>
           </footer>
@@ -547,3 +541,4 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </BrowserRouter>,
 );
+
